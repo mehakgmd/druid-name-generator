@@ -1,26 +1,276 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@theme {
+  /* "Magical Melody" palette: violet #6b46fe, lavender #b892ff, light pink #ffc2e2, pink #ff90b3, coral #ef7a85. */
+  --color-canvas: #fcf8fd;
+  --color-surface: #ffffff;
+  --color-surface-2: #f8f1fb;
+  --color-line: #ece2f3;
+  --color-line-strong: #d8c7ea;
+  /* Text colours stay close to black for readability; muted and faint are for secondary text. */
+  --color-ink: #16131f;
+  --color-muted: #2f2b3b;
+  --color-faint: #4f4a5c;
+  /* Violet is the text-safe brand colour (about 5:1 on the page background); the lighter tones are decorative only. */
+  --color-brand: #6b46fe;
+  --color-brand-strong: #5130d9;
+  --color-brand-soft: #b892ff;
+  --color-blush: #ffc2e2;
+  --color-pink: #ff90b3;
+  --color-coral: #ef7a85;
+
+  --font-display: var(--font-inter), system-ui, sans-serif;
+  --font-sans: var(--font-inter), system-ui, sans-serif;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  color-scheme: light;
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--color-canvas);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: 1.0625rem;
+}
+
+h1 {
+  letter-spacing: -0.025em;
+}
+
+::selection {
+  background: rgb(184 146 255 / 0.45);
+  color: var(--color-ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* ---------- Sky: gradient, drifting glows, twinkling stars, shooting stars ---------- */
+
+.sky {
+  position: fixed;
+  inset: 0;
+  z-index: -10;
+  overflow: hidden;
+  pointer-events: none;
+  background: linear-gradient(165deg, #fbf7ff 0%, #f3ecff 35%, #fff0f7 70%, #fff4f3 100%);
+}
+
+.sky-glow {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(70px);
+  animation: drift 26s ease-in-out infinite alternate;
+}
+
+@keyframes drift {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(6vw, 4vh, 0) scale(1.15);
+  }
+}
+
+.star {
+  position: absolute;
+  border-radius: 9999px;
+  background: var(--star);
+  box-shadow: 0 0 6px 1px var(--star);
+  animation: twinkle var(--dur) ease-in-out var(--delay) infinite;
+}
+
+.sparkle {
+  position: absolute;
+  color: var(--star);
+  filter: drop-shadow(0 0 4px var(--star));
+  animation:
+    twinkle var(--dur) ease-in-out var(--delay) infinite,
+    float calc(var(--dur) * 3) ease-in-out var(--delay) infinite alternate;
+}
+
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: 0.25;
+    scale: 0.7;
+  }
+  50% {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+@keyframes float {
+  from {
+    translate: 0 0;
+    rotate: 0deg;
+  }
+  to {
+    translate: 0 -14px;
+    rotate: 25deg;
+  }
+}
+
+.shooting-star {
+  position: absolute;
+  height: 2px;
+  width: 140px;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, transparent, rgb(184 146 255 / 0.9), rgb(255 255 255));
+  filter: drop-shadow(0 0 6px rgb(255 144 179 / 0.9));
+  opacity: 0;
+  rotate: 25deg;
+  animation: shoot var(--dur) cubic-bezier(0.3, 0, 0.7, 1) var(--delay) infinite;
+}
+
+/*
+ * Each streak flashes across in about a second (the first 14% of a 7s cycle), then waits for the next shower.
+ * --travel sets how far it goes; 0.466 = tan(25deg) keeps the path in line with the streak's angle.
+ */
+@keyframes shoot {
+  0% {
+    opacity: 0;
+    translate: 0 0;
+  }
+  2% {
+    opacity: 1;
+  }
+  14% {
+    opacity: 0;
+    translate: var(--travel) calc(var(--travel) * 0.466);
+  }
+  100% {
+    opacity: 0;
+    translate: var(--travel) calc(var(--travel) * 0.466);
+  }
+}
+
+/* ---------- Building blocks ---------- */
+
+/* A frosted card with gilded corners, so the stars glow faintly through. */
+.frame {
+  --corner: var(--accent, var(--color-brand-soft));
+  position: relative;
+  background-color: rgb(255 255 255 / 0.78);
+  backdrop-filter: blur(8px);
+  box-shadow:
+    inset 0 0 0 1px var(--color-line),
+    0 18px 45px -28px rgb(107 70 254 / 0.35);
+}
+
+/* The corner marks sit on their own top layer, so panels inside the card can't paint over them. */
+.frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  border-radius: inherit;
+  background-image:
+    linear-gradient(var(--corner), var(--corner)), linear-gradient(var(--corner), var(--corner)),
+    linear-gradient(var(--corner), var(--corner)), linear-gradient(var(--corner), var(--corner)),
+    linear-gradient(var(--corner), var(--corner)), linear-gradient(var(--corner), var(--corner)),
+    linear-gradient(var(--corner), var(--corner)), linear-gradient(var(--corner), var(--corner));
+  background-size: 18px 2px, 2px 18px, 18px 2px, 2px 18px, 18px 2px, 2px 18px, 18px 2px, 2px 18px;
+  background-position: top left, top left, top right, top right, bottom left, bottom left, bottom right, bottom right;
+  background-repeat: no-repeat;
+}
+
+/* Smaller corners for compact cards. */
+.frame-sm::after {
+  background-size: 10px 2px, 2px 10px, 10px 2px, 2px 10px, 10px 2px, 2px 10px, 10px 2px, 2px 10px;
+}
+
+/* Gold rule with a diamond (or a label) in the middle. */
+.divider {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--color-brand);
+}
+.divider::before,
+.divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(to var(--dir, right), transparent, var(--color-brand-soft));
+}
+.divider::after {
+  --dir: left;
+}
+
+.kicker {
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--accent, var(--color-brand));
+}
+
+/* Long-form text on generator pages. */
+.prose-grimoire p {
+  color: var(--color-muted);
+  line-height: 1.8;
+  margin-bottom: 1rem;
+}
+.prose-grimoire h2 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  font-size: 1.6rem;
+  color: var(--color-ink);
+  margin: 2.5rem 0 1rem;
+}
+
+.prose-grimoire a {
+  color: var(--color-brand);
+  font-weight: 500;
+  text-underline-offset: 4px;
+}
+.prose-grimoire a:hover {
+  color: var(--color-brand-strong);
+  text-decoration: underline;
+}
+
+/* Everything is sized in rem, so raising the root size scales the whole layout up on big monitors. */
+@media (min-width: 1920px) {
+  html {
+    font-size: 112.5%;
+  }
+}
+@media (min-width: 2560px) {
+  html {
+    font-size: 125%;
+  }
+}
+
+/* Names fade up one after another when a new list is generated. */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+.rise {
+  animation: rise 0.35s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+  .shooting-star {
+    display: none;
+  }
 }
