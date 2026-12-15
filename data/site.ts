@@ -16,3 +16,9 @@ export const contactEmail = process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? `contact@${
 
 /** Shown on the legal pages. Update it whenever the Privacy Policy or Terms change. */
 export const legalUpdated = "15 December 2026";
+
+/**
+ * Search engines are told not to index the site (noindex, nofollow) until this is turned on.
+ * Set NEXT_PUBLIC_ALLOW_INDEXING=true when the site is ready to appear in Google.
+ */
+export const allowIndexing = process.env.NEXT_PUBLIC_ALLOW_INDEXING === "true";

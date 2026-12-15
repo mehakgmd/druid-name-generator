@@ -4,7 +4,7 @@ import "./globals.css";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { Sky } from "@/components/Sky";
-import { siteDescription, siteName, siteUrl } from "@/data/site";
+import { siteDescription, siteName, siteUrl, allowIndexing } from "@/data/site";
 import { categoriesWithGenerators, generatorPath, shortLabel } from "@/data/generators";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
@@ -22,6 +22,8 @@ export const metadata: Metadata = {
   description: siteDescription,
   openGraph: { siteName, type: "website", locale: "en_US" },
   twitter: { card: "summary" },
+  // Every page inherits this, so the whole site stays out of search results until indexing is allowed.
+  ...(!allowIndexing && { robots: { index: false, follow: false } }),
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
